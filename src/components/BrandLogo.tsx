@@ -1,3 +1,5 @@
+import { withBase } from '../lib/assetUrl';
+
 interface BrandLogoProps {
   variant?: 'green' | 'white';
   className?: string;
@@ -9,8 +11,8 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const src =
     variant === 'white'
-      ? '/assets/dirawa-logo-white.png'
-      : '/assets/dirawa-logo-green.png';
+      ? withBase('/assets/dirawa-logo-white.png')
+      : withBase('/assets/dirawa-logo-green.png');
 
   return (
     <img

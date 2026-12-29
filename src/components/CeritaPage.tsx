@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { FULL_MENU, HERO_IMAGE, ROASTERY_IMAGE, SHOP_INFO } from '../data/menu';
+import { withBase } from '../lib/assetUrl';
 import type { MenuCategory } from '../types/shop';
 import { LokaleButton } from './LokaleButton';
 import { ResilientImage } from './ResilientImage';
@@ -9,8 +10,8 @@ interface CeritaPageProps {
   onVisitLocation: () => void;
 }
 
-const COLLAGE_DRINK = '/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg';
-const COLLAGE_TOAST = '/src/assets/images/food_ref_egg_toast_1798535556953.jpg';
+const COLLAGE_DRINK = withBase('/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg');
+const COLLAGE_TOAST = withBase('/src/assets/images/food_ref_egg_toast_1798535556953.jpg');
 
 const MISSIONS = [
   {

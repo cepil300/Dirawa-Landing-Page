@@ -1,9 +1,12 @@
+import { withBase } from '../lib/assetUrl';
 import type { MenuCategory, MenuItem } from '../types/shop';
 
-export const HERO_IMAGE =
-  '/src/assets/images/hero_coffeeshop_interior_1798380578810.jpg';
-export const ROASTERY_IMAGE =
-  '/src/assets/images/story_roastery_beans_1798380579958.jpg';
+export const HERO_IMAGE = withBase(
+  '/src/assets/images/hero_coffeeshop_interior_1798380578810.jpg'
+);
+export const ROASTERY_IMAGE = withBase(
+  '/src/assets/images/story_roastery_beans_1798380579958.jpg'
+);
 
 export const MENU_CATEGORIES: Array<'Semua' | MenuCategory> = [
   'Semua',
@@ -15,36 +18,36 @@ export const MENU_CATEGORIES: Array<'Semua' | MenuCategory> = [
 ];
 
 const IMG = {
-  americano: '/src/assets/images/dirawa_cup_americano_1798493779202.jpg',
-  kopiSusu: '/src/assets/images/dirawa_cup_kopi_susu_1798493779354.jpg',
-  cafeLatte: '/src/assets/images/dirawa_cup_kopi_susu_1798493779354.jpg',
-  matcha: '/src/assets/images/dirawa_cup_cloud_matcha_1798494380414.jpg',
-  choco: '/src/assets/images/dirawa_cup_cloud_milo_1798494378719.jpg',
-  citrus: '/src/assets/images/classic_iced_nutrisari_1798495390069.jpg',
-  icedCoffee: '/src/assets/images/classic_iced_good_day_1798495391889.jpg',
-  blackHot: '/src/assets/images/classic_hot_kapal_api_1798495390339.jpg',
-  taroMatcha: '/src/assets/images/dirawa_cup_taro_matcha_latte_1798534226315.jpg',
-  eggToast: '/src/assets/images/food_ref_egg_toast_1798535556953.jpg',
-  rotiBakar: '/src/assets/images/food_ref_roti_bakar_1798535552841.jpg',
-  cloudTaro: '/src/assets/images/dirawa_cup_cloud_taro_1798493780335.jpg',
-  redVelvet: '/src/assets/images/dirawa_cup_red_velvet_nostraw_1798532721361.jpg',
-  thaiTeaCheese: '/src/assets/images/dirawa_cup_thai_tea_1798493780687.jpg',
-  pandanLatte: '/src/assets/images/dirawa_cup_pandan_latte_1798493781053.jpg',
-  beefBurger: '/src/assets/images/food_green_beef_burger_1798532306464.jpg',
-  snacks: '/src/assets/images/food_ref_mix_platter_1798535768542.jpg',
-  basoGoreng: '/src/assets/images/food_ref_baso_goreng_1798535555125.jpg',
-  sosisGoreng: '/src/assets/images/food_ref_sosis_goreng_1798535556711.jpg',
-  otakOtak: '/src/assets/images/food_ref_otak_otak_1798535559773.jpg',
-  kentangGoreng: '/src/assets/images/food_ref_kentang_goreng_1798535556063.jpg',
-  classicMatcha: '/src/assets/images/dirawa_classic_matcha_1798495608379.jpg',
-  classicTaro: '/src/assets/images/dirawa_classic_taro_1798495605477.jpg',
-  classicRedVelvet: '/src/assets/images/dirawa_classic_red_velvet_1798495606822.jpg',
-  classicThaiTea: '/src/assets/images/dirawa_classic_thai_tea_1798495607733.jpg',
-  taroLatte: '/src/assets/images/dirawa_cup_taro_latte_blend_1798496151667.jpg',
-  butterscotchLatte: '/src/assets/images/dirawa_cup_butterscotch_latte_1798530570317.jpg',
-  saltedCaramelLatte: '/src/assets/images/dirawa_cup_salted_caramel_v2_1798531818247.jpg',
-  kopiSusuDirawa: '/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg',
-  pandanCreamCheese: '/src/assets/images/dirawa_cup_pandan_cream_cheese_1798534225029.jpg',
+  americano: withBase('/src/assets/images/dirawa_cup_americano_1798493779202.jpg'),
+  kopiSusu: withBase('/src/assets/images/dirawa_cup_kopi_susu_1798493779354.jpg'),
+  cafeLatte: withBase('/src/assets/images/dirawa_cup_kopi_susu_1798493779354.jpg'),
+  matcha: withBase('/src/assets/images/dirawa_cup_cloud_matcha_1798494380414.jpg'),
+  choco: withBase('/src/assets/images/dirawa_cup_cloud_milo_1798494378719.jpg'),
+  citrus: withBase('/src/assets/images/classic_iced_nutrisari_1798495390069.jpg'),
+  icedCoffee: withBase('/src/assets/images/classic_iced_good_day_1798495391889.jpg'),
+  blackHot: withBase('/src/assets/images/classic_hot_kapal_api_1798495390339.jpg'),
+  taroMatcha: withBase('/src/assets/images/dirawa_cup_taro_matcha_latte_1798534226315.jpg'),
+  eggToast: withBase('/src/assets/images/food_ref_egg_toast_1798535556953.jpg'),
+  rotiBakar: withBase('/src/assets/images/food_ref_roti_bakar_1798535552841.jpg'),
+  cloudTaro: withBase('/src/assets/images/dirawa_cup_cloud_taro_1798493780335.jpg'),
+  redVelvet: withBase('/src/assets/images/dirawa_cup_red_velvet_nostraw_1798532721361.jpg'),
+  thaiTeaCheese: withBase('/src/assets/images/dirawa_cup_thai_tea_1798493780687.jpg'),
+  pandanLatte: withBase('/src/assets/images/dirawa_cup_pandan_latte_1798493781053.jpg'),
+  beefBurger: withBase('/src/assets/images/food_green_beef_burger_1798532306464.jpg'),
+  snacks: withBase('/src/assets/images/food_ref_mix_platter_1798535768542.jpg'),
+  basoGoreng: withBase('/src/assets/images/food_ref_baso_goreng_1798535555125.jpg'),
+  sosisGoreng: withBase('/src/assets/images/food_ref_sosis_goreng_1798535556711.jpg'),
+  otakOtak: withBase('/src/assets/images/food_ref_otak_otak_1798535559773.jpg'),
+  kentangGoreng: withBase('/src/assets/images/food_ref_kentang_goreng_1798535556063.jpg'),
+  classicMatcha: withBase('/src/assets/images/dirawa_classic_matcha_1798495608379.jpg'),
+  classicTaro: withBase('/src/assets/images/dirawa_classic_taro_1798495605477.jpg'),
+  classicRedVelvet: withBase('/src/assets/images/dirawa_classic_red_velvet_1798495606822.jpg'),
+  classicThaiTea: withBase('/src/assets/images/dirawa_classic_thai_tea_1798495607733.jpg'),
+  taroLatte: withBase('/src/assets/images/dirawa_cup_taro_latte_blend_1798496151667.jpg'),
+  butterscotchLatte: withBase('/src/assets/images/dirawa_cup_butterscotch_latte_1798530570317.jpg'),
+  saltedCaramelLatte: withBase('/src/assets/images/dirawa_cup_salted_caramel_v2_1798531818247.jpg'),
+  kopiSusuDirawa: withBase('/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg'),
+  pandanCreamCheese: withBase('/src/assets/images/dirawa_cup_pandan_cream_cheese_1798534225029.jpg'),
 };
 
 export const FULL_MENU: MenuItem[] = [

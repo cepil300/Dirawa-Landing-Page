@@ -10,21 +10,22 @@ import { ProductModal } from './components/ProductModal';
 import { RandomHighlightSection } from './components/RandomHighlightSection';
 import { StorySection } from './components/StorySection';
 import { FULL_MENU } from './data/menu';
+import { joinBase, stripBase } from './lib/assetUrl';
 import type { MenuCategory, MenuItem } from './types/shop';
 
 type AppTab = 'beranda' | 'menu' | 'cerita';
 
 function getTabFromPath(pathname: string): AppTab {
-  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  const clean = stripBase(pathname).replace(/\/+$/, '').toLowerCase();
   if (clean === '/menu') return 'menu';
   if (clean === '/cerita') return 'cerita';
   return 'beranda';
 }
 
 function getPathForTab(tab: AppTab): string {
-  if (tab === 'menu') return '/menu';
-  if (tab === 'cerita') return '/cerita';
-  return '/';
+  if (tab === 'menu') return joinBase('/menu');
+  if (tab === 'cerita') return joinBase('/cerita');
+  return joinBase('/');
 }
 
 function syncUrl(path: string) {
