@@ -477,8 +477,8 @@ export const SHOP_INFO = {
   hoursSaturday: '16.00 – 01.00 WIB',
   phone: '+62 895-1324-4915',
   phoneHref: 'tel:+6289513244915',
-  website: 'diwara.web.id',
-  websiteUrl: 'https://diwara.web.id/',
+  website: 'dirawa.web.id',
+  websiteUrl: 'https://dirawa.web.id/',
   mapsUrl: 'https://maps.app.goo.gl/tJjsCBwSXrx7wnvu5',
   mapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.480997780123!2d106.67514937575608!3d-6.200097260739775!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f9cf630fd941%3A0xef9018050ca7e987!2sDirawa%20Coffee%20Cipondoh!5e0!3m2!1sid!2sid!4v1798438244612!5m2!1sid!2sid',
