@@ -1,0 +1,149 @@
+import { FULL_MENU, ROASTERY_IMAGE, SHOP_INFO } from '../data/menu';
+import type { MenuCategory } from '../types/shop';
+import { LokaleButton } from './LokaleButton';
+import { ResilientImage } from './ResilientImage';
+
+interface StorySectionProps {
+  onSelectMenuCategory: (category: MenuCategory) => void;
+  onOpenCeritaTab: () => void;
+}
+
+export function StorySection({
+  onSelectMenuCategory,
+  onOpenCeritaTab,
+}: StorySectionProps) {
+  return (
+    <section id="cerita" className="bg-white">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-[35px] pt-20 md:pt-24">
+        {/* Intro 11/10 split matching lokale.coffee .lkh-intro */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,11fr)_minmax(0,10fr)] gap-10 lg:gap-14 items-center">
+          <div>
+            <h2
+              className="font-bold text-[#194D2E] leading-[1.06] tracking-[-0.04em]"
+              style={{ fontSize: 'clamp(1.85rem, 3.6vw, 3rem)' }}
+            >
+              Setia menemani sore hingga malam
+            </h2>
+            <p className="mt-4 text-[17px] leading-[1.65] text-[#526058] max-w-[520px]">
+              Berlokasi di kawasan Kunciran Jaya, Cipondoh, {SHOP_INFO.fullName}{' '}
+              hadir dengan latar pemandangan sunset di pinggir danau untuk
+              bekerja santai maupun berkumpul bersama teman.
+            </p>
+
+            {/* 2-column stats strip matching lokale.coffee .lkh-stats */}
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 max-w-[520px]">
+              <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
+                <dt className="text-[14px] text-[#526058]">
+                  Minggu – Jumat
+                </dt>
+                <dd
+                  className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
+                  style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
+                >
+                  16.00–00.00
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
+                <dt className="text-[14px] text-[#526058]">Sabtu</dt>
+                <dd
+                  className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
+                  style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
+                >
+                  16.00–01.00
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
+                <dt className="text-[14px] text-[#526058]">Pilihan menu</dt>
+                <dd
+                  className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
+                  style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
+                >
+                  {FULL_MENU.length} sajian
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
+                <dt className="text-[14px] text-[#526058]">Kategori</dt>
+                <dd
+                  className="font-bold text-[#194D2E] leading-none tracking-[-0.03em]"
+                  style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
+                >
+                  5 seri
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-7">
+              <LokaleButton
+                label="Baca cerita kami"
+                variant="line"
+                onClick={onOpenCeritaTab}
+              />
+            </div>
+          </div>
+
+          <div className="aspect-[16/9] rounded-[16px] overflow-hidden bg-[#EAF2ED]">
+            <ResilientImage
+              src={ROASTERY_IMAGE}
+              alt="Biji kopi pilihan yang disiapkan untuk seduhan fresh brew di Dirawa Coffee Cipondoh"
+              fallbackLabel="Dirawa Coffee Cipondoh"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Two concept cards matching lokale.coffee .lkh-concepts */}
+        <div className="mt-20 md:mt-24">
+          <h2
+            className="font-bold text-[#194D2E] leading-[1.06] tracking-[-0.04em] mb-7"
+            style={{ fontSize: 'clamp(1.85rem, 3.6vw, 3rem)' }}
+          >
+            Dua sajian utama DIRAWA
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex flex-col items-start min-h-[300px] sm:min-h-[320px] p-8 sm:p-10 rounded-[16px] bg-[#EAF2ED]">
+              <span className="inline-flex items-center h-[30px] px-3 rounded-full bg-white text-[#194D2E] text-[13px] font-semibold">
+                Minuman segar
+              </span>
+              <h3 className="mt-6 text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-[#194D2E]">
+                Coffee &amp; Milky Series
+              </h3>
+              <p className="mt-3 mb-7 max-w-[420px] text-[16px] leading-[1.6] text-[#526058]">
+                Kopi Susu Dirawa, Aren Latte, Pandan Latte, hingga Cloud Taro,
+                Cloud Red Velvet, dan Thai Tea Cream Cheese.
+              </p>
+              <div className="mt-auto">
+                <LokaleButton
+                  label="Lihat menu kopi"
+                  variant="solid"
+                  onClick={() => onSelectMenuCategory('Coffee Series')}
+                />
+              </div>
+            </div>
+
+            <div className="dirawa-gradient-card flex flex-col items-start min-h-[300px] sm:min-h-[320px] p-8 sm:p-10 rounded-[16px] text-white">
+              <span className="inline-flex items-center h-[30px] px-3 rounded-full bg-white/15 border border-white/35 text-white text-[13px] font-semibold">
+                Camilan hangat
+              </span>
+              <h3 className="mt-6 text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-white">
+                Toast, Burger &amp; Bites
+              </h3>
+              <p className="mt-3 mb-7 max-w-[420px] text-[16px] leading-[1.6] text-white/90">
+                Egg &amp; Cheese Toast, Beef Patty Burger, Roti Bakar, hingga
+                Mix Platter, Baso Goreng, Sosis Goreng, Otak-otak, dan Kentang
+                Goreng.
+              </p>
+              <div className="mt-auto">
+                <LokaleButton
+                  label="Lihat makanan"
+                  variant="white"
+                  onClick={() => onSelectMenuCategory('Toast & Burger')}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

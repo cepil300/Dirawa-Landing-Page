@@ -1,0 +1,6 @@
+{
+  "name": "Seduh Raya",
+  "description": "Website profil kedai kopi spesialti Seduh Raya di Bandung yang menampilkan sajian andalan, katalog menu, cerita sangrai, serta informasi lokasi dan jam buka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
