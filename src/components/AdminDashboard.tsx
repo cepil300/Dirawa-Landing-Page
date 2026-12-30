@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Coffee,
   Database,
+  Download,
   Eye,
   EyeOff,
   Globe,
@@ -28,6 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { MENU_CATEGORIES } from '../data/menu';
+import { withBase } from '../lib/assetUrl';
 import {
   compressImage,
   formatBytes,
@@ -751,14 +753,25 @@ export function AdminDashboard({
                 </select>
               </div>
 
-              <button
-                type="button"
-                onClick={openCreateMenu}
-                className="h-10 px-5 rounded-full bg-[#194D2E] hover:bg-[#123922] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Tambah Menu</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={withBase('/downloads/foto-menu-dirawa.zip')}
+                  download="foto-menu-dirawa.zip"
+                  className="h-10 px-4 rounded-full bg-white border border-[#0F1A14]/15 hover:border-[#194D2E] text-[#194D2E] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span className="hidden sm:inline">Download Foto (.zip)</span>
+                  <span className="sm:hidden">ZIP</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={openCreateMenu}
+                  className="h-10 px-5 rounded-full bg-[#194D2E] hover:bg-[#123922] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Menu</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1346,6 +1359,28 @@ export function AdminDashboard({
                     <span>Muat Data Awal ke Database</span>
                   </button>
                 )}
+              </div>
+            </div>
+
+            <div className="rounded-[16px] bg-white border border-[#0F1A14]/10 p-6 sm:p-7">
+              <h2 className="text-lg font-bold text-[#194D2E]">
+                Download Semua Foto Menu
+              </h2>
+              <p className="mt-1.5 text-sm text-[#526058] leading-relaxed">
+                Berisi seluruh 31 foto menu Dirawa Coffee Cipondoh yang sudah
+                dikelompokkan rapi per folder kategori (Coffee Series, Non
+                Coffee, Fusion, Classic, Toast &amp; Burger, Snacks / Bites) dalam
+                satu arsip ZIP (~14 MB).
+              </p>
+              <div className="mt-4">
+                <a
+                  href={withBase('/downloads/foto-menu-dirawa.zip')}
+                  download="foto-menu-dirawa.zip"
+                  className="h-10 px-5 rounded-full bg-[#194D2E] hover:bg-[#123922] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download foto-menu-dirawa.zip</span>
+                </a>
               </div>
             </div>
 
