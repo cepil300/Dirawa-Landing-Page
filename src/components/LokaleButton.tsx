@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 
 interface LokaleButtonProps {
   label: string;
-  variant?: 'solid' | 'line' | 'white';
+  variant?: 'solid' | 'line' | 'white' | 'white-line';
   onClick?: () => void;
   href?: string;
   target?: string;
@@ -22,6 +22,8 @@ export function LokaleButton({
       ? 'bg-[#194D2E] text-white group-hover:bg-[#123922]'
       : variant === 'white'
       ? 'bg-white text-[#194D2E] group-hover:bg-[#EAF2ED] group-hover:text-[#123922]'
+      : variant === 'white-line'
+      ? 'bg-transparent border border-white/45 text-white group-hover:bg-white/10 group-hover:border-white'
       : 'bg-white border border-[#0F1A14]/15 text-[#0F1A14] group-hover:border-[#194D2E] group-hover:text-[#194D2E]';
 
   const circleClasses =
@@ -29,6 +31,8 @@ export function LokaleButton({
       ? 'bg-[#194D2E] text-white group-hover:bg-[#123922]'
       : variant === 'white'
       ? 'bg-white text-[#194D2E] group-hover:bg-[#EAF2ED] group-hover:text-[#123922]'
+      : variant === 'white-line'
+      ? 'bg-transparent border border-white/45 text-white group-hover:bg-white/10 group-hover:border-white'
       : 'bg-white border border-[#0F1A14]/15 text-[#0F1A14] group-hover:border-[#194D2E] group-hover:text-[#194D2E]';
 
   const content = (

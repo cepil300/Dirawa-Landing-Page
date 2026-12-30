@@ -185,6 +185,15 @@ service cloud.firestore {
         data.addedBy is string && data.addedBy == request.auth.uid;
     }
 
+    function isValidPageLayout(data) {
+      return data.keys().hasAll(['blocks', 'updatedAt', 'updatedBy']) &&
+        data.keys().hasOnly(['blocks', 'updatedAt', 'updatedBy']) &&
+        data.blocks is list && data.blocks.size() >= 1 && data.blocks.size() <= 25 &&
+        data.blocks[0] is map &&
+        data.updatedAt is timestamp && data.updatedAt == request.time &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
     // Public-read cafe website content (only 'main' document)
     match /siteContent/{contentId} {
       allow get: if isValidId(contentId) && contentId == 'main';
@@ -257,6 +266,19 @@ service cloud.firestore {
         isValidAdminMember(incoming()) && isAdmin();
       allow update: if false;
       allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+
+    // Public-read homepage Visual Builder layout (only 'beranda' document)
+    match /pageLayouts/{layoutId} {
+      allow get: if isValidId(layoutId) && layoutId == 'beranda';
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(layoutId) && layoutId == 'beranda' &&
+        isValidPageLayout(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(layoutId) && layoutId == 'beranda' &&
+        isValidPageLayout(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['blocks', 'updatedAt', 'updatedBy']) &&
+        isAdmin();
+      allow delete: if false;
     }
   }
 }

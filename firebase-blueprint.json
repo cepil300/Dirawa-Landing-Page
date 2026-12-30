@@ -108,6 +108,17 @@
         "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
       },
       "required": ["email", "role", "addedAt", "addedBy"]
+    },
+    "PageLayout": {
+      "title": "PageLayout",
+      "description": "Visual Builder block configuration for the homepage (beranda)",
+      "type": "object",
+      "properties": {
+        "blocks": { "type": "array", "maxItems": 25 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["blocks", "updatedAt", "updatedBy"]
     }
   },
   "firestore": {
@@ -122,6 +133,10 @@
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminMember" },
       "description": "Registry of additional admin UIDs managed strictly by verified admins"
+    },
+    "/pageLayouts/{layoutId}": {
+      "schema": { "$ref": "#/entities/PageLayout" },
+      "description": "Public-read homepage Visual Builder layout (beranda) managed strictly by verified admins"
     }
   }
 }

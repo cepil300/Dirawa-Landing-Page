@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPrimaryOwner() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'cipondohku@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() || (
+        isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        firestore.exists(/databases/ai-studio-seduhraya-3fd05dba-a716-49e9-a7de-f710956b90de/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidImageUpload() {
+      return request.resource.size <= 512 * 1024 &&
+        request.resource.contentType.matches('image/(webp|jpeg|png)');
+    }
+
+    match /menu-images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    match /site-images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImageUpload();
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -3,21 +3,24 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { CeritaPage } from './components/CeritaPage';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { LocationSection } from './components/LocationSection';
 import { MenuSection } from './components/MenuSection';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { PageBlockRenderer } from './components/PageBlockRenderer';
 import { ProductModal } from './components/ProductModal';
-import { RandomHighlightSection } from './components/RandomHighlightSection';
-import { StorySection } from './components/StorySection';
 import { FULL_MENU } from './data/menu';
 import { joinBase, stripBase } from './lib/assetUrl';
+import { DEFAULT_HOME_BLOCKS, fetchPageLayout } from './lib/pageLayout';
 import {
   DEFAULT_SITE_CONTENT,
   fetchMenuItems,
   fetchSiteContent,
 } from './lib/siteData';
-import type { MenuCategory, MenuItem, SiteContent } from './types/shop';
+import type {
+  MenuCategory,
+  MenuItem,
+  PageBlock,
+  SiteContent,
+} from './types/shop';
 
 type AppTab = 'beranda' | 'menu' | 'cerita' | 'admin';
 
@@ -72,16 +75,19 @@ export default function App() {
   );
   const [siteFromFirestore, setSiteFromFirestore] = useState(false);
   const [menuFromFirestore, setMenuFromFirestore] = useState(false);
+  const [pageBlocks, setPageBlocks] = useState<PageBlock[]>(DEFAULT_HOME_BLOCKS);
 
   const loadLiveData = useCallback(async () => {
-    const [siteRes, menuRes] = await Promise.all([
+    const [siteRes, menuRes, layoutRes] = await Promise.all([
       fetchSiteContent(),
       fetchMenuItems(),
+      fetchPageLayout(),
     ]);
     setSiteContent(siteRes.content);
     setSiteFromFirestore(siteRes.fromFirestore);
     setAllMenuItems(menuRes.items);
     setMenuFromFirestore(menuRes.fromFirestore);
+    setPageBlocks(layoutRes.blocks);
   }, []);
 
   useEffect(() => {
@@ -199,6 +205,7 @@ export default function App() {
       <AdminDashboard
         siteContent={siteContent}
         menuItems={allMenuItems}
+        pageBlocks={pageBlocks}
         siteFromFirestore={siteFromFirestore}
         menuFromFirestore={menuFromFirestore}
         onDataUpdated={loadLiveData}
@@ -218,27 +225,20 @@ export default function App() {
       <main className="flex-1">
         {activeTab === 'beranda' ? (
           <>
-            <HeroSection
-              siteContent={siteContent}
-              onExploreMenu={() => handleNavigate('menu')}
-              onVisitLocation={() => handleNavigate('lokasi')}
-            />
-
-            <RandomHighlightSection
-              items={publicMenuItems}
-              onSelectItem={setActiveProduct}
-              onOpenMenuTab={() => handleNavigate('menu')}
-              isModalOpen={activeProduct !== null}
-            />
-
-            <StorySection
-              siteContent={siteContent}
-              menuCount={publicMenuItems.length}
-              onSelectMenuCategory={handleSelectMenuCategory}
-              onOpenCeritaTab={() => handleNavigate('cerita')}
-            />
-
-            <LocationSection siteContent={siteContent} />
+            {pageBlocks
+              .filter((block) => block.visible !== false)
+              .map((block) => (
+                <PageBlockRenderer
+                  key={block.id}
+                  block={block}
+                  siteContent={siteContent}
+                  menuItems={publicMenuItems}
+                  isModalOpen={activeProduct !== null}
+                  onSelectItem={setActiveProduct}
+                  onSelectMenuCategory={handleSelectMenuCategory}
+                  onNavigate={handleNavigate}
+                />
+              ))}
           </>
         ) : activeTab === 'menu' ? (
           <MenuSection

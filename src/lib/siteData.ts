@@ -275,7 +275,7 @@ export async function fetchMenuItems(): Promise<{
         sortOrder: Number(data.sortOrder ?? 0),
         image: resolveImageSrc(
           typeof data.image === 'string' ? data.image : '',
-          HERO_IMAGE
+          ''
         ),
         imageAlt: String(data.imageAlt || data.name || ''),
       };

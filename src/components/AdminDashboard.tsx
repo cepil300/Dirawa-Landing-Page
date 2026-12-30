@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   Globe,
+  LayoutTemplate,
   Loader2,
   LogOut,
   Pencil,
@@ -22,10 +23,16 @@ import {
   ShieldCheck,
   Star,
   Trash2,
+  Upload,
   UserPlus,
   X,
 } from 'lucide-react';
 import { MENU_CATEGORIES } from '../data/menu';
+import {
+  compressImage,
+  formatBytes,
+  uploadCompressedImage,
+} from '../lib/imageUpload';
 import {
   auth,
   googleProvider,
@@ -33,7 +40,6 @@ import {
 } from '../lib/firebase';
 import {
   addAdminMember,
-  BUNDLED_IMAGE_OPTIONS,
   checkIsCurrentUserAdmin,
   deleteMenuItemDoc,
   listAdminMembers,
@@ -48,15 +54,18 @@ import type {
   AdminMember,
   MenuCategory,
   MenuItem,
+  PageBlock,
   SiteContent,
 } from '../types/shop';
 import { formatRupiah } from '../utils/format';
 import { BrandLogo } from './BrandLogo';
 import { ResilientImage } from './ResilientImage';
+import { VisualBuilder } from './VisualBuilder';
 
 interface AdminDashboardProps {
   siteContent: SiteContent;
   menuItems: MenuItem[];
+  pageBlocks: PageBlock[];
   siteFromFirestore: boolean;
   menuFromFirestore: boolean;
   onDataUpdated: () => Promise<void>;
@@ -78,7 +87,7 @@ const EMPTY_MENU_DRAFT: MenuItem = {
   featured: false,
   isAvailable: true,
   sortOrder: 32,
-  image: '/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg',
+  image: '',
   imageAlt: '',
 };
 
@@ -89,6 +98,7 @@ const EDITABLE_CATEGORIES: MenuCategory[] = MENU_CATEGORIES.filter(
 export function AdminDashboard({
   siteContent,
   menuItems,
+  pageBlocks,
   siteFromFirestore,
   menuFromFirestore,
   onDataUpdated,
@@ -100,6 +110,7 @@ export function AdminDashboard({
   const [authLoading, setAuthLoading] = useState(false);
 
   const [tab, setTab] = useState<DashboardTab>('menu');
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [notice, setNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -114,10 +125,16 @@ export function AdminDashboard({
   const [isNewItem, setIsNewItem] = useState(false);
   const [savingItem, setSavingItem] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [uploadingMenuImg, setUploadingMenuImg] = useState(false);
+  const [menuImgStats, setMenuImgStats] = useState<string | null>(null);
+  const [menuImgError, setMenuImgError] = useState<string | null>(null);
 
   // Website content tab state
   const [contentDraft, setContentDraft] = useState<SiteContent>(siteContent);
   const [savingContent, setSavingContent] = useState(false);
+  const [uploadingHeroImg, setUploadingHeroImg] = useState(false);
+  const [heroImgStats, setHeroImgStats] = useState<string | null>(null);
+  const [heroImgError, setHeroImgError] = useState<string | null>(null);
 
   // Admin & Data tab state
   const [admins, setAdmins] = useState<AdminMember[]>([]);
@@ -132,7 +149,7 @@ export function AdminDashboard({
   }, []);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.type === 'error') return;
     const t = window.setTimeout(() => setNotice(null), 5000);
     return () => window.clearTimeout(t);
   }, [notice]);
@@ -176,10 +193,52 @@ export function AdminDashboard({
 
   const handleSignIn = async () => {
     setAuthLoading(true);
+    setNotice(null);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch {
-      showNotice('error', 'Login dibatalkan atau gagal. Silakan coba lagi.');
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
+      const host = window.location.hostname;
+      if (code === 'auth/unauthorized-domain') {
+        showNotice(
+          'error',
+          `Domain "${host}" belum diizinkan untuk login. Tambahkan "${host}" di Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        showNotice(
+          'error',
+          'Popup login diblokir oleh browser. Izinkan popup untuk situs ini lalu coba lagi.'
+        );
+      } else if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        showNotice(
+          'error',
+          'Jendela login ditutup sebelum selesai. Silakan coba lagi.'
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        showNotice(
+          'error',
+          'Login Google belum diaktifkan di Firebase Console → Authentication → Sign-in method.'
+        );
+      } else if (code === 'auth/network-request-failed') {
+        showNotice(
+          'error',
+          'Koneksi internet terganggu saat login. Periksa jaringan lalu coba lagi.'
+        );
+      } else {
+        console.error('Firebase Auth Sign-In error:', code, err);
+        showNotice(
+          'error',
+          code
+            ? `Login gagal (${code}). Silakan coba lagi.`
+            : 'Login dibatalkan atau gagal. Silakan coba lagi.'
+        );
+      }
     } finally {
       setAuthLoading(false);
     }
@@ -192,6 +251,8 @@ export function AdminDashboard({
 
   const openCreateMenu = () => {
     setIsNewItem(true);
+    setMenuImgStats(null);
+    setMenuImgError(null);
     setEditingItem({
       ...EMPTY_MENU_DRAFT,
       sortOrder: menuItems.length + 1,
@@ -200,6 +261,8 @@ export function AdminDashboard({
 
   const openEditMenu = (item: MenuItem) => {
     setIsNewItem(false);
+    setMenuImgStats(null);
+    setMenuImgError(null);
     setEditingItem({
       ...item,
       priceLabel: item.priceLabel || '',
@@ -209,6 +272,92 @@ export function AdminDashboard({
       image: item.image || '',
       imageAlt: item.imageAlt || '',
     });
+  };
+
+  const handleUploadMenuPhoto = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !editingItem) return;
+
+    setUploadingMenuImg(true);
+    setMenuImgError(null);
+    setMenuImgStats(null);
+    try {
+      const compressed = await compressImage(file, {
+        maxDimension: 1000,
+        targetBytes: 180 * 1024,
+      });
+      const savedPct = Math.max(
+        0,
+        Math.round(
+          ((compressed.originalSize - compressed.compressedSize) /
+            Math.max(1, compressed.originalSize)) *
+            100
+        )
+      );
+      const url = await uploadCompressedImage(
+        compressed,
+        'menu-images',
+        editingItem.id || editingItem.name || 'menu'
+      );
+      setEditingItem((prev) => (prev ? { ...prev, image: url } : prev));
+      setMenuImgStats(
+        `${formatBytes(compressed.originalSize)} → ${formatBytes(
+          compressed.compressedSize
+        )} (hemat ${savedPct}%) · ${compressed.width}×${compressed.height} px ${compressed.ext.toUpperCase()}`
+      );
+    } catch (err) {
+      setMenuImgError(
+        err instanceof Error ? err.message : 'Gagal mengunggah foto menu.'
+      );
+    } finally {
+      setUploadingMenuImg(false);
+    }
+  };
+
+  const handleUploadHeroPhoto = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setUploadingHeroImg(true);
+    setHeroImgError(null);
+    setHeroImgStats(null);
+    try {
+      const compressed = await compressImage(file, {
+        maxDimension: 1600,
+        targetBytes: 280 * 1024,
+      });
+      const savedPct = Math.max(
+        0,
+        Math.round(
+          ((compressed.originalSize - compressed.compressedSize) /
+            Math.max(1, compressed.originalSize)) *
+            100
+        )
+      );
+      const url = await uploadCompressedImage(
+        compressed,
+        'site-images',
+        'hero-dirawa'
+      );
+      setContentDraft((prev) => ({ ...prev, heroImageUrl: url }));
+      setHeroImgStats(
+        `${formatBytes(compressed.originalSize)} → ${formatBytes(
+          compressed.compressedSize
+        )} (hemat ${savedPct}%) · ${compressed.width}×${compressed.height} px ${compressed.ext.toUpperCase()}`
+      );
+    } catch (err) {
+      setHeroImgError(
+        err instanceof Error ? err.message : 'Gagal mengunggah foto hero.'
+      );
+    } finally {
+      setUploadingHeroImg(false);
+    }
   };
 
   const handleSaveMenu = async (e: React.FormEvent) => {
@@ -523,32 +672,53 @@ export function AdminDashboard({
         )}
 
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-[#0F1A14]/10 pb-3">
-          {(
-            [
-              { id: 'menu', label: `Menu (${menuItems.length})`, Icon: Coffee },
-              { id: 'website', label: 'Website & Info', Icon: Globe },
-              { id: 'admin', label: 'Akses & Data', Icon: Database },
-            ] as const
-          ).map(({ id, label, Icon }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                className={`h-10 px-4 rounded-full text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#194D2E] text-white'
-                    : 'bg-white border border-[#0F1A14]/12 text-[#526058] hover:text-[#194D2E]'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-[#0F1A14]/10 pb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: 'menu', label: `Menu (${menuItems.length})`, Icon: Coffee },
+                { id: 'website', label: 'Website & Info', Icon: Globe },
+                { id: 'admin', label: 'Akses & Data', Icon: Database },
+              ] as const
+            ).map(({ id, label, Icon }) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className={`h-10 px-4 rounded-full text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#194D2E] text-white'
+                      : 'bg-white border border-[#0F1A14]/12 text-[#526058] hover:text-[#194D2E]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setBuilderOpen(true)}
+            className="h-10 px-4 rounded-full bg-[#EAF2ED] hover:bg-[#194D2E] text-[#194D2E] hover:text-white border border-[#194D2E]/20 text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <LayoutTemplate className="w-4 h-4" />
+            <span>Buka Visual Builder</span>
+          </button>
         </div>
+
+        {builderOpen && (
+          <VisualBuilder
+            initialBlocks={pageBlocks}
+            siteContent={siteContent}
+            menuItems={menuItems.filter((item) => item.isAvailable !== false)}
+            onSaved={onDataUpdated}
+            onClose={() => setBuilderOpen(false)}
+          />
+        )}
 
         {/* MENU TAB */}
         {tab === 'menu' && (
@@ -724,20 +894,70 @@ export function AdminDashboard({
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-[#526058] mb-1.5">
-                    URL Foto Hero (bisa pilih bawaan atau paste https://)
+                    Foto Hero (upload otomatis dikompres atau paste URL)
                   </label>
-                  <input
-                    type="text"
-                    maxLength={500}
-                    value={contentDraft.heroImageUrl}
-                    onChange={(e) =>
-                      setContentDraft({
-                        ...contentDraft,
-                        heroImageUrl: e.target.value,
-                      })
-                    }
-                    className="w-full h-10 px-3.5 rounded-[10px] border border-[#0F1A14]/15 text-sm focus:outline-none focus:border-[#194D2E]"
-                  />
+                  <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                    <div className="w-32 aspect-[16/9] rounded-[10px] overflow-hidden bg-[#EAF2ED] shrink-0 border border-[#0F1A14]/10">
+                      <ResilientImage
+                        src={resolveImageSrc(contentDraft.heroImageUrl)}
+                        alt="Pratinjau foto hero"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 w-full space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label
+                          className={`inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#EAF2ED] hover:bg-[#dce9e0] text-[#194D2E] text-xs font-semibold cursor-pointer transition-colors ${
+                            uploadingHeroImg ? 'opacity-60 pointer-events-none' : ''
+                          }`}
+                        >
+                          {uploadingHeroImg ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {uploadingHeroImg
+                              ? 'Mengompres & mengunggah...'
+                              : 'Upload Foto Hero'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadHeroPhoto}
+                            disabled={uploadingHeroImg}
+                            className="sr-only"
+                          />
+                        </label>
+                        <span className="text-[11px] text-[#526058]">
+                          Otomatis maks 1600px · WebP ringan
+                        </span>
+                      </div>
+                      {heroImgStats && (
+                        <p className="text-[12px] font-medium text-[#194D2E]">
+                          {heroImgStats}
+                        </p>
+                      )}
+                      {heroImgError && (
+                        <p className="text-[12px] font-medium text-red-700">
+                          {heroImgError}
+                        </p>
+                      )}
+                      <input
+                        type="text"
+                        maxLength={500}
+                        placeholder="https://... atau /src/assets/..."
+                        value={contentDraft.heroImageUrl}
+                        onChange={(e) =>
+                          setContentDraft({
+                            ...contentDraft,
+                            heroImageUrl: e.target.value,
+                          })
+                        }
+                        className="w-full h-9 px-3.5 rounded-[10px] border border-[#0F1A14]/15 text-xs focus:outline-none focus:border-[#194D2E]"
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#526058] mb-1.5">
@@ -1390,52 +1610,83 @@ export function AdminDashboard({
                   className="w-full h-10 px-3.5 rounded-[10px] border border-[#0F1A14]/15 text-sm focus:outline-none focus:border-[#194D2E]"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#526058] mb-1">
-                  Pilih Foto Bawaan
+              <div className="sm:col-span-2 rounded-[12px] bg-[#F7FAF8] border border-[#0F1A14]/10 p-4">
+                <label className="block text-xs font-semibold text-[#526058] mb-2.5">
+                  Foto Menu (upload otomatis dikompres agar ringan &amp; tetap tajam)
                 </label>
-                <select
-                  value={
-                    BUNDLED_IMAGE_OPTIONS.some(
-                      (o) =>
-                        editingItem.image?.endsWith(o.path) ||
-                        editingItem.image === o.path
-                    )
-                      ? BUNDLED_IMAGE_OPTIONS.find(
-                          (o) =>
-                            editingItem.image?.endsWith(o.path) ||
-                            editingItem.image === o.path
-                        )?.path
-                      : ''
-                  }
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      setEditingItem({ ...editingItem, image: e.target.value });
-                    }
-                  }}
-                  className="w-full h-10 px-3.5 rounded-[10px] border border-[#0F1A14]/15 text-sm focus:outline-none focus:border-[#194D2E]"
-                >
-                  <option value="">-- Gunakan URL kustom --</option>
-                  {BUNDLED_IMAGE_OPTIONS.map((opt) => (
-                    <option key={opt.path} value={opt.path}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#526058] mb-1">
-                  Atau URL Foto (https://...)
-                </label>
-                <input
-                  type="text"
-                  maxLength={500}
-                  value={editingItem.image || ''}
-                  onChange={(e) =>
-                    setEditingItem({ ...editingItem, image: e.target.value })
-                  }
-                  className="w-full h-10 px-3.5 rounded-[10px] border border-[#0F1A14]/15 text-sm focus:outline-none focus:border-[#194D2E]"
-                />
+                <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                  <div className="w-24 h-24 rounded-[12px] overflow-hidden bg-[#EAF2ED] border border-[#0F1A14]/10 shrink-0">
+                    <ResilientImage
+                      src={resolveImageSrc(editingItem.image)}
+                      alt={editingItem.imageAlt || editingItem.name || 'Pratinjau menu'}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 w-full space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <label
+                        className={`inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#194D2E] hover:bg-[#123922] text-white text-xs font-semibold cursor-pointer transition-colors ${
+                          uploadingMenuImg ? 'opacity-60 pointer-events-none' : ''
+                        }`}
+                      >
+                        {uploadingMenuImg ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {uploadingMenuImg
+                            ? 'Mengompres & mengunggah...'
+                            : 'Upload Foto Baru'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadMenuPhoto}
+                          disabled={uploadingMenuImg}
+                          className="sr-only"
+                        />
+                      </label>
+                      {editingItem.image && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuImgStats(null);
+                            setMenuImgError(null);
+                            setEditingItem({ ...editingItem, image: '' });
+                          }}
+                          className="h-9 px-3.5 rounded-full bg-white border border-[#0F1A14]/15 hover:border-red-300 hover:text-red-700 text-xs font-semibold text-[#526058] cursor-pointer transition-colors"
+                        >
+                          Hapus foto
+                        </button>
+                      )}
+                      <span className="text-[11px] text-[#526058]">
+                        JPG / PNG / WebP · otomatis maks 1000px
+                      </span>
+                    </div>
+                    {menuImgStats && (
+                      <p className="text-[12px] font-semibold text-[#194D2E]">
+                        Terkompres: {menuImgStats}
+                      </p>
+                    )}
+                    {menuImgError && (
+                      <p className="text-[12px] font-medium text-red-700 leading-snug">
+                        {menuImgError}
+                      </p>
+                    )}
+                    <input
+                      type="text"
+                      maxLength={500}
+                      placeholder="Atau paste URL foto (https://...)"
+                      value={editingItem.image || ''}
+                      onChange={(e) =>
+                        setEditingItem({ ...editingItem, image: e.target.value })
+                      }
+                      aria-label="URL foto menu"
+                      className="w-full h-9 px-3 rounded-[10px] bg-white border border-[#0F1A14]/15 text-xs focus:outline-none focus:border-[#194D2E]"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="sm:col-span-2 flex flex-wrap items-center gap-5 pt-1">
@@ -1480,7 +1731,7 @@ export function AdminDashboard({
               </button>
               <button
                 type="submit"
-                disabled={savingItem}
+                disabled={savingItem || uploadingMenuImg}
                 className="h-10 px-6 rounded-full bg-[#194D2E] hover:bg-[#123922] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 {savingItem && <Loader2 className="w-4 h-4 animate-spin" />}

@@ -50,3 +50,53 @@ export interface AdminMember {
   email: string;
   role: 'admin';
 }
+
+export type BuilderBlockType =
+  | 'hero'
+  | 'highlights'
+  | 'story'
+  | 'location'
+  | 'cta_banner'
+  | 'text_block'
+  | 'split_media'
+  | 'feature_cards'
+  | 'spacer';
+
+export type BlockBgTone = 'white' | 'sage' | 'green';
+export type BlockPadding = 'compact' | 'normal' | 'spacious';
+export type BlockAlign = 'left' | 'center' | 'right';
+
+export interface FeatureCardItem {
+  badge: string;
+  title: string;
+  description: string;
+}
+
+export interface PageBlock {
+  id: string;
+  type: BuilderBlockType;
+  visible: boolean;
+  bgTone: BlockBgTone;
+  padding: BlockPadding;
+  align?: BlockAlign;
+  eyebrow?: string;
+  heading?: string;
+  body?: string;
+  buttonLabel?: string;
+  buttonLink?: string;
+  secondaryButtonLabel?: string;
+  secondaryButtonLink?: string;
+  imageUrl?: string;
+  imagePosition?: 'left' | 'right';
+  showStats?: boolean;
+  showConceptCards?: boolean;
+  showBanner?: boolean;
+  spacerHeight?: 'sm' | 'md' | 'lg';
+  showDivider?: boolean;
+  cards?: FeatureCardItem[];
+}
+
+export interface PageLayout {
+  blocks: PageBlock[];
+}
+
