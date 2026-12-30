@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { FULL_MENU, MENU_CATEGORIES, SHOP_INFO } from '../data/menu';
-import type { MenuCategory, MenuItem } from '../types/shop';
+import { MENU_CATEGORIES } from '../data/menu';
+import type { MenuCategory, MenuItem, SiteContent } from '../types/shop';
 import { formatRupiah } from '../utils/format';
 import { ResilientImage } from './ResilientImage';
 
 interface MenuSectionProps {
+  items: MenuItem[];
+  siteContent: SiteContent;
   selectedCategory: 'Semua' | MenuCategory;
   searchQuery: string;
   onCategoryChange: (cat: 'Semua' | MenuCategory) => void;
@@ -14,6 +16,8 @@ interface MenuSectionProps {
 }
 
 export function MenuSection({
+  items,
+  siteContent,
   selectedCategory,
   searchQuery,
   onCategoryChange,
@@ -46,7 +50,7 @@ export function MenuSection({
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredMenu = FULL_MENU.filter((item) => {
+  const filteredMenu = items.filter((item) => {
     const matchesCategory =
       selectedCategory === 'Semua' || item.category === selectedCategory;
     if (!matchesCategory) return false;
@@ -70,8 +74,8 @@ export function MenuSection({
             Daftar Menu
           </h1>
           <p className="mt-3 text-[16px] text-[#526058]">
-            Coffee Series, Milky Series, Basic / Regular, Toast &amp; Burger,
-            hingga Snacks / Bites.
+            Coffee Series, Non Coffee Series, Fusion Series, Classic Series,
+            Toast &amp; Burger, hingga Snacks / Bites.
           </p>
         </div>
 
@@ -219,8 +223,8 @@ export function MenuSection({
         )}
 
         <p className="mt-14 pt-6 border-t border-[#0F1A14]/12 text-center text-xs text-[#526058]">
-          Seluruh menu disajikan langsung di {SHOP_INFO.fullName},{' '}
-          {SHOP_INFO.address}, Kota Tangerang.
+          Seluruh menu disajikan langsung di {siteContent.shopFullName},{' '}
+          {siteContent.address}, {siteContent.city}.
         </p>
       </div>
     </section>

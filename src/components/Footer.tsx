@@ -1,12 +1,13 @@
 import { ArrowUp } from 'lucide-react';
-import { SHOP_INFO } from '../data/menu';
+import type { SiteContent } from '../types/shop';
 import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
+  siteContent: SiteContent;
   onNavigate: (sectionId: string) => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ siteContent, onNavigate }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -25,7 +26,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <BrandLogo variant="green" className="h-6 sm:h-7" />
             </button>
             <p className="mt-4 text-[15px] text-[#526058] max-w-sm leading-relaxed">
-              {SHOP_INFO.description}
+              {siteContent.shopDescription}
             </p>
           </div>
 
@@ -68,28 +69,28 @@ export function Footer({ onNavigate }: FooterProps) {
               Hubungi Kami
             </h3>
             <a
-              href={SHOP_INFO.phoneHref}
+              href={siteContent.phoneHref}
               className="text-[#526058] hover:text-[#194D2E] transition-colors tabular-nums"
             >
-              {SHOP_INFO.phone}
+              {siteContent.phone}
             </a>
             <a
-              href={SHOP_INFO.websiteUrl}
+              href={siteContent.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#526058] hover:text-[#194D2E] transition-colors"
             >
-              {SHOP_INFO.website}
+              {siteContent.website}
             </a>
             <p className="text-sm text-[#526058] leading-relaxed">
-              {SHOP_INFO.address}, {SHOP_INFO.city}
+              {siteContent.address}, {siteContent.city}
             </p>
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-[#526058]">
           <p>
-            © {new Date().getFullYear()} {SHOP_INFO.fullName}. Semua hak
+            © {new Date().getFullYear()} {siteContent.shopFullName}. Semua hak
             dilindungi.
           </p>
           <button

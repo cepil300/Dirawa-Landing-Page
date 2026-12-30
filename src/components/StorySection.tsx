@@ -1,17 +1,22 @@
-import { FULL_MENU, ROASTERY_IMAGE, SHOP_INFO } from '../data/menu';
-import type { MenuCategory } from '../types/shop';
+import { MENU_CATEGORIES, ROASTERY_IMAGE } from '../data/menu';
+import type { MenuCategory, SiteContent } from '../types/shop';
 import { LokaleButton } from './LokaleButton';
 import { ResilientImage } from './ResilientImage';
 
 interface StorySectionProps {
+  siteContent: SiteContent;
+  menuCount: number;
   onSelectMenuCategory: (category: MenuCategory) => void;
   onOpenCeritaTab: () => void;
 }
 
 export function StorySection({
+  siteContent,
+  menuCount,
   onSelectMenuCategory,
   onOpenCeritaTab,
 }: StorySectionProps) {
+  const categoryCount = MENU_CATEGORIES.filter((c) => c !== 'Semua').length;
   return (
     <section id="cerita" className="bg-white">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-[35px] pt-20 md:pt-24">
@@ -25,31 +30,34 @@ export function StorySection({
               Setia menemani sore hingga malam
             </h2>
             <p className="mt-4 text-[17px] leading-[1.65] text-[#526058] max-w-[520px]">
-              Berlokasi di kawasan Kunciran Jaya, Cipondoh, {SHOP_INFO.fullName}{' '}
-              hadir dengan latar pemandangan sunset di pinggir danau untuk
-              bekerja santai maupun berkumpul bersama teman.
+              Berlokasi di kawasan Kunciran Jaya, Cipondoh,{' '}
+              {siteContent.shopFullName} hadir dengan latar pemandangan sunset
+              di pinggir danau untuk bekerja santai maupun berkumpul bersama
+              teman.
             </p>
 
             {/* 2-column stats strip matching lokale.coffee .lkh-stats */}
             <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 max-w-[520px]">
               <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
                 <dt className="text-[14px] text-[#526058]">
-                  Minggu – Jumat
+                  {siteContent.hoursRegularDays}
                 </dt>
                 <dd
                   className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
                   style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
                 >
-                  16.00–00.00
+                  {siteContent.hoursRegularTime.replace(' WIB', '')}
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
-                <dt className="text-[14px] text-[#526058]">Sabtu</dt>
+                <dt className="text-[14px] text-[#526058]">
+                  {siteContent.hoursSaturdayDays}
+                </dt>
                 <dd
                   className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
                   style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
                 >
-                  16.00–01.00
+                  {siteContent.hoursSaturdayTime.replace(' WIB', '')}
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
@@ -58,7 +66,7 @@ export function StorySection({
                   className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
                   style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
                 >
-                  {FULL_MENU.length} sajian
+                  {menuCount} sajian
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-1 pt-4 border-t border-[#0F1A14]/12">
@@ -67,7 +75,7 @@ export function StorySection({
                   className="font-bold text-[#194D2E] leading-none tracking-[-0.03em]"
                   style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2.25rem)' }}
                 >
-                  5 seri
+                  {categoryCount} seri
                 </dd>
               </div>
             </dl>
@@ -106,11 +114,11 @@ export function StorySection({
                 Minuman segar
               </span>
               <h3 className="mt-6 text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-[#194D2E]">
-                Coffee &amp; Milky Series
+                Coffee, Non Coffee &amp; Fusion
               </h3>
               <p className="mt-3 mb-7 max-w-[420px] text-[16px] leading-[1.6] text-[#526058]">
-                Kopi Susu Dirawa, Aren Latte, Pandan Latte, hingga Cloud Taro,
-                Cloud Red Velvet, dan Thai Tea Cream Cheese.
+                Kopi Dirawa, Aren Latte, Pandan, hingga Taro Latte, Choco Matcha
+                Latte, Taro Cream Cheese, dan Thai Tea Cream Cheese.
               </p>
               <div className="mt-auto">
                 <LokaleButton
@@ -130,8 +138,7 @@ export function StorySection({
               </h3>
               <p className="mt-3 mb-7 max-w-[420px] text-[16px] leading-[1.6] text-white/90">
                 Egg &amp; Cheese Toast, Beef Patty Burger, Roti Bakar, hingga
-                Mix Platter, Baso Goreng, Sosis Goreng, Otak-otak, dan Kentang
-                Goreng.
+                Mix Platter, Baso Goreng, Sosis Goreng, dan Kentang Goreng.
               </p>
               <div className="mt-auto">
                 <LokaleButton

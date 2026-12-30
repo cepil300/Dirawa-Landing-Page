@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable public content and shop information for Dirawa Coffee Cipondoh",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "bannerTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bannerSubtitle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "shopFullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "shopDescription": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "plusCode": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "phoneHref": { "type": "string", "minLength": 4, "maxLength": 60, "pattern": "^tel:\\+?[0-9\\-\\s]+$" },
+        "website": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "websiteUrl": { "type": "string", "minLength": 8, "maxLength": 250, "pattern": "^https?://.+" },
+        "mapsUrl": { "type": "string", "minLength": 8, "maxLength": 500, "pattern": "^https?://.+" },
+        "mapsEmbedUrl": { "type": "string", "minLength": 20, "maxLength": 1000, "pattern": "^https://(www\\.)?google\\.com/maps/embed.+" },
+        "hoursRegularDays": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hoursRegularTime": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hoursSaturdayDays": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hoursSaturdayTime": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "heroTitle",
+        "bannerTitle",
+        "bannerSubtitle",
+        "shopFullName",
+        "shopDescription",
+        "address",
+        "city",
+        "plusCode",
+        "phone",
+        "phoneHref",
+        "website",
+        "websiteUrl",
+        "mapsUrl",
+        "mapsEmbedUrl",
+        "hoursRegularDays",
+        "hoursRegularTime",
+        "hoursSaturdayDays",
+        "hoursSaturdayTime",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MenuItemDoc": {
+      "title": "MenuItemDoc",
+      "description": "A menu item displayed on the Dirawa Coffee Cipondoh website",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Coffee Series",
+            "Non Coffee Series",
+            "Fusion Series",
+            "Classic Series",
+            "Toast & Burger",
+            "Snacks / Bites"
+          ]
+        },
+        "price": { "type": "number" },
+        "priceLabel": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 120 },
+        "servingInfo": { "type": "string", "maxLength": 120 },
+        "tag": { "type": "string", "maxLength": 30 },
+        "featured": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "image": { "type": "string", "maxLength": 500 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "category",
+        "price",
+        "description",
+        "notes",
+        "servingInfo",
+        "featured",
+        "isAvailable",
+        "sortOrder",
+        "image",
+        "imageAlt",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Extra authorized admin user allowed to edit website content and menu items",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["email", "role", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/siteContent/{contentId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Single public-read document (main) storing editable website copy, shop info, and opening hours"
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItemDoc" },
+      "description": "Public-read menu catalog documents managed strictly by verified admins"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Registry of additional admin UIDs managed strictly by verified admins"
+    }
+  }
+}

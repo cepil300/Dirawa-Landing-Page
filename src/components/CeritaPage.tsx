@@ -1,11 +1,14 @@
 import { ArrowUpRight } from 'lucide-react';
-import { FULL_MENU, HERO_IMAGE, ROASTERY_IMAGE, SHOP_INFO } from '../data/menu';
+import { HERO_IMAGE, ROASTERY_IMAGE, SHOP_INFO } from '../data/menu';
 import { withBase } from '../lib/assetUrl';
-import type { MenuCategory } from '../types/shop';
+import { resolveImageSrc } from '../lib/siteData';
+import type { MenuCategory, SiteContent } from '../types/shop';
 import { LokaleButton } from './LokaleButton';
 import { ResilientImage } from './ResilientImage';
 
 interface CeritaPageProps {
+  siteContent: SiteContent;
+  menuCount: number;
   onOpenMenu: (category?: 'Semua' | MenuCategory) => void;
   onVisitLocation: () => void;
 }
@@ -31,7 +34,12 @@ const MISSIONS = [
   },
 ];
 
-export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
+export function CeritaPage({
+  siteContent,
+  menuCount,
+  onOpenMenu,
+  onVisitLocation,
+}: CeritaPageProps) {
   return (
     <div className="bg-white">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-[35px] pt-6">
@@ -39,9 +47,9 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
         <section className="relative isolate overflow-hidden rounded-[16px] min-h-[480px] sm:min-h-[540px] lg:min-h-[600px] flex flex-col justify-between gap-8 p-6 sm:p-9 lg:p-11 bg-[#194D2E]">
           <div className="absolute inset-0 -z-10 overflow-hidden">
             <ResilientImage
-              src={HERO_IMAGE}
-              alt="Suasana Dirawa Coffee Cipondoh di tepi danau"
-              fallbackLabel="Dirawa Coffee Cipondoh"
+              src={resolveImageSrc(siteContent.heroImageUrl, HERO_IMAGE)}
+              alt={`Suasana ${siteContent.shopFullName} di tepi danau`}
+              fallbackLabel={siteContent.shopFullName}
               className="w-full h-full object-cover object-center"
             />
             <div
@@ -82,13 +90,13 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
             >
               <div>
                 <span className="block text-[12px] font-semibold text-[#526058]">
-                  Minggu – Jumat
+                  {siteContent.hoursRegularDays}
                 </span>
                 <strong className="block mt-0.5 text-[16px] font-bold text-[#194D2E] tabular-nums">
-                  {SHOP_INFO.hoursRegular}
+                  {siteContent.hoursRegularTime}
                 </strong>
                 <span className="block text-[12px] text-[#526058] tabular-nums">
-                  Sabtu {SHOP_INFO.hoursSaturday}
+                  {siteContent.hoursSaturdayDays} {siteContent.hoursSaturdayTime}
                 </span>
               </div>
               <span
@@ -129,7 +137,7 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
                   className="font-bold text-[#194D2E] leading-none tracking-[-0.03em] tabular-nums"
                   style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)' }}
                 >
-                  {FULL_MENU.length}
+                  {menuCount}
                 </dd>
               </div>
               <div className="flex flex-col-reverse gap-1.5 px-6 sm:px-8 border-l border-[#0F1A14]/12">
@@ -294,15 +302,15 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
               </div>
               <dl className="mt-6 pt-4 border-t border-[#0F1A14]/10 space-y-1.5 text-[14px]">
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#526058]">Minggu – Jumat</dt>
+                  <dt className="text-[#526058]">{siteContent.hoursRegularDays}</dt>
                   <dd className="font-semibold text-[#194D2E] tabular-nums">
-                    {SHOP_INFO.hoursRegular}
+                    {siteContent.hoursRegularTime}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#526058]">Sabtu</dt>
+                  <dt className="text-[#526058]">{siteContent.hoursSaturdayDays}</dt>
                   <dd className="font-semibold text-[#194D2E] tabular-nums">
-                    {SHOP_INFO.hoursSaturday}
+                    {siteContent.hoursSaturdayTime}
                   </dd>
                 </div>
               </dl>
@@ -373,10 +381,10 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
             <p className="mt-4 text-[16px] leading-[1.65] text-[#526058]">
               Belum ketemu jawabannya? Hubungi kami di{' '}
               <a
-                href={SHOP_INFO.phoneHref}
+                href={siteContent.phoneHref}
                 className="text-[#194D2E] font-semibold underline underline-offset-4 tabular-nums"
               >
-                {SHOP_INFO.phone}
+                {siteContent.phone}
               </a>
               .
             </p>
@@ -395,8 +403,8 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
                 </span>
               </summary>
               <p className="pb-6 pr-12 text-[16px] leading-[1.65] text-[#526058]">
-                Kedai kami beralamat di {SHOP_INFO.address}, {SHOP_INFO.city}{' '}
-                (kode lokasi {SHOP_INFO.plusCode}). Lihat peta interaktif di
+                Kedai kami beralamat di {siteContent.address}, {siteContent.city}{' '}
+                (kode lokasi {siteContent.plusCode}). Lihat peta interaktif di
                 bagian{' '}
                 <button
                   type="button"
@@ -421,9 +429,9 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
                 </span>
               </summary>
               <p className="pb-6 pr-12 text-[16px] leading-[1.65] text-[#526058] tabular-nums">
-                Minggu sampai Jumat buka pukul {SHOP_INFO.hoursRegular}, dan
-                khusus hari Sabtu buka lebih larut pukul{' '}
-                {SHOP_INFO.hoursSaturday}.
+                {siteContent.hoursRegularDays} buka pukul {siteContent.hoursRegularTime}, dan{' '}
+                {siteContent.hoursSaturdayDays} buka lebih larut pukul{' '}
+                {siteContent.hoursSaturdayTime}.
               </p>
             </details>
 
@@ -439,9 +447,10 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
                 </span>
               </summary>
               <p className="pb-6 pr-12 text-[16px] leading-[1.65] text-[#526058]">
-                Tersedia {FULL_MENU.length} sajian dalam kategori Coffee Series,
-                Milky Series, Basic / Regular, Toast &amp; Burger, dan Snacks /
-                Bites. Seluruh daftar dan harga dapat dilihat di{' '}
+                Tersedia {menuCount} sajian dalam kategori Coffee Series,
+                Non Coffee Series, Fusion Series, Classic Series, Toast &amp;
+                Burger, dan Snacks / Bites. Seluruh daftar dan harga dapat dilihat
+                di{' '}
                 <button
                   type="button"
                   onClick={() => onOpenMenu('Semua')}
@@ -467,7 +476,7 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
               <p className="pb-6 pr-12 text-[16px] leading-[1.65] text-[#526058]">
                 Website ini menampilkan profil kedai dan katalog informasi menu.
                 Untuk memesan minuman atau camilan, silakan kunjungi langsung{' '}
-                {SHOP_INFO.fullName}.
+                {siteContent.shopFullName}.
               </p>
             </details>
 
@@ -485,19 +494,19 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
               <p className="pb-6 pr-12 text-[16px] leading-[1.65] text-[#526058]">
                 Anda dapat menghubungi telepon{' '}
                 <a
-                  href={SHOP_INFO.phoneHref}
+                  href={siteContent.phoneHref}
                   className="text-[#194D2E] font-semibold underline underline-offset-4 tabular-nums"
                 >
-                  {SHOP_INFO.phone}
+                  {siteContent.phone}
                 </a>{' '}
                 atau mengunjungi tautan resmi{' '}
                 <a
-                  href={SHOP_INFO.websiteUrl}
+                  href={siteContent.websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#194D2E] font-semibold underline underline-offset-4"
                 >
-                  {SHOP_INFO.website}
+                  {siteContent.website}
                 </a>
                 .
               </p>
@@ -537,7 +546,7 @@ export function CeritaPage({ onOpenMenu, onVisitLocation }: CeritaPageProps) {
             <LokaleButton
               label="Buka Google Maps"
               variant="white"
-              href={SHOP_INFO.mapsUrl}
+              href={siteContent.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
             />

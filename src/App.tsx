@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AdminDashboard } from './components/AdminDashboard';
 import { CeritaPage } from './components/CeritaPage';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -11,18 +12,25 @@ import { RandomHighlightSection } from './components/RandomHighlightSection';
 import { StorySection } from './components/StorySection';
 import { FULL_MENU } from './data/menu';
 import { joinBase, stripBase } from './lib/assetUrl';
-import type { MenuCategory, MenuItem } from './types/shop';
+import {
+  DEFAULT_SITE_CONTENT,
+  fetchMenuItems,
+  fetchSiteContent,
+} from './lib/siteData';
+import type { MenuCategory, MenuItem, SiteContent } from './types/shop';
 
-type AppTab = 'beranda' | 'menu' | 'cerita';
+type AppTab = 'beranda' | 'menu' | 'cerita' | 'admin';
 
 function getTabFromPath(pathname: string): AppTab {
   const clean = stripBase(pathname).replace(/\/+$/, '').toLowerCase();
+  if (clean === '/admin') return 'admin';
   if (clean === '/menu') return 'menu';
   if (clean === '/cerita') return 'cerita';
   return 'beranda';
 }
 
 function getPathForTab(tab: AppTab): string {
+  if (tab === 'admin') return joinBase('/admin');
   if (tab === 'menu') return joinBase('/menu');
   if (tab === 'cerita') return joinBase('/cerita');
   return joinBase('/');
@@ -51,6 +59,40 @@ export default function App() {
     getTabFromPath(window.location.pathname)
   );
 
+  // Live content from Firestore with instant fallback to bundled defaults
+  const [siteContent, setSiteContent] = useState<SiteContent>(
+    DEFAULT_SITE_CONTENT
+  );
+  const [allMenuItems, setAllMenuItems] = useState<MenuItem[]>(() =>
+    FULL_MENU.map((item, idx) => ({
+      ...item,
+      isAvailable: true,
+      sortOrder: idx + 1,
+    }))
+  );
+  const [siteFromFirestore, setSiteFromFirestore] = useState(false);
+  const [menuFromFirestore, setMenuFromFirestore] = useState(false);
+
+  const loadLiveData = useCallback(async () => {
+    const [siteRes, menuRes] = await Promise.all([
+      fetchSiteContent(),
+      fetchMenuItems(),
+    ]);
+    setSiteContent(siteRes.content);
+    setSiteFromFirestore(siteRes.fromFirestore);
+    setAllMenuItems(menuRes.items);
+    setMenuFromFirestore(menuRes.fromFirestore);
+  }, []);
+
+  useEffect(() => {
+    void loadLiveData();
+  }, [loadLiveData]);
+
+  const publicMenuItems = useMemo(
+    () => allMenuItems.filter((item) => item.isAvailable !== false),
+    [allMenuItems]
+  );
+
   useEffect(() => {
     const handlePopState = () => {
       const tab = getTabFromPath(window.location.pathname);
@@ -63,14 +105,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'menu') {
-      document.title = 'Menu — Dirawa Coffee Cipondoh';
+    if (activeTab === 'admin') {
+      document.title = 'Dashboard Pengelola — Dirawa Coffee Cipondoh';
+    } else if (activeTab === 'menu') {
+      document.title = `Menu — ${siteContent.shopFullName}`;
     } else if (activeTab === 'cerita') {
-      document.title = 'Cerita Kami — Dirawa Coffee Cipondoh';
+      document.title = `Cerita Kami — ${siteContent.shopFullName}`;
     } else {
-      document.title = 'Dirawa Coffee Cipondoh — Kedai Kopi Tepi Danau';
+      document.title = `${siteContent.shopFullName} — Kedai Kopi Tepi Danau`;
     }
-  }, [activeTab]);
+  }, [activeTab, siteContent.shopFullName]);
 
   useEffect(() => {
     if (activeTab !== 'beranda') return;
@@ -93,6 +137,14 @@ export default function App() {
 
   const handleNavigate = useCallback(
     (target: string) => {
+      if (target === 'admin') {
+        setActiveTab('admin');
+        setActiveSection('admin');
+        syncUrl(getPathForTab('admin'));
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
       if (target === 'menu') {
         setActiveTab('menu');
         setActiveSection('menu');
@@ -142,6 +194,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  if (activeTab === 'admin') {
+    return (
+      <AdminDashboard
+        siteContent={siteContent}
+        menuItems={allMenuItems}
+        siteFromFirestore={siteFromFirestore}
+        menuFromFirestore={menuFromFirestore}
+        onDataUpdated={loadLiveData}
+        onExitToSite={() => handleNavigate('beranda')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0F1A14]">
       <Header
@@ -154,26 +219,31 @@ export default function App() {
         {activeTab === 'beranda' ? (
           <>
             <HeroSection
+              siteContent={siteContent}
               onExploreMenu={() => handleNavigate('menu')}
               onVisitLocation={() => handleNavigate('lokasi')}
             />
 
             <RandomHighlightSection
-              items={FULL_MENU}
+              items={publicMenuItems}
               onSelectItem={setActiveProduct}
               onOpenMenuTab={() => handleNavigate('menu')}
               isModalOpen={activeProduct !== null}
             />
 
             <StorySection
+              siteContent={siteContent}
+              menuCount={publicMenuItems.length}
               onSelectMenuCategory={handleSelectMenuCategory}
               onOpenCeritaTab={() => handleNavigate('cerita')}
             />
 
-            <LocationSection />
+            <LocationSection siteContent={siteContent} />
           </>
         ) : activeTab === 'menu' ? (
           <MenuSection
+            items={publicMenuItems}
+            siteContent={siteContent}
             selectedCategory={selectedCategory}
             searchQuery={searchQuery}
             onCategoryChange={setSelectedCategory}
@@ -182,13 +252,17 @@ export default function App() {
           />
         ) : (
           <CeritaPage
-            onOpenMenu={(cat = 'Semua') => handleSelectMenuCategory(cat as MenuCategory)}
+            siteContent={siteContent}
+            menuCount={publicMenuItems.length}
+            onOpenMenu={(cat = 'Semua') =>
+              handleSelectMenuCategory(cat as MenuCategory)
+            }
             onVisitLocation={() => handleNavigate('lokasi')}
           />
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer siteContent={siteContent} onNavigate={handleNavigate} />
 
       <MobileBottomNav
         activeTab={activeTab}

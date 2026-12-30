@@ -11,8 +11,9 @@ export const ROASTERY_IMAGE = withBase(
 export const MENU_CATEGORIES: Array<'Semua' | MenuCategory> = [
   'Semua',
   'Coffee Series',
-  'Milky Series',
-  'Basic / Regular',
+  'Non Coffee Series',
+  'Fusion Series',
+  'Classic Series',
   'Toast & Burger',
   'Snacks / Bites',
 ];
@@ -25,8 +26,11 @@ const IMG = {
   choco: withBase('/src/assets/images/dirawa_cup_cloud_milo_1798494378719.jpg'),
   citrus: withBase('/src/assets/images/classic_iced_nutrisari_1798495390069.jpg'),
   icedCoffee: withBase('/src/assets/images/classic_iced_good_day_1798495391889.jpg'),
+  goodDayCappuccino: withBase('/src/assets/images/classic_iced_good_day_cappuccino_1798566564706.jpg'),
   blackHot: withBase('/src/assets/images/classic_hot_kapal_api_1798495390339.jpg'),
   taroMatcha: withBase('/src/assets/images/dirawa_cup_taro_matcha_latte_1798534226315.jpg'),
+  chocoMatcha: withBase('/src/assets/images/dirawa_cup_choco_matcha_latte_1798566563240.jpg'),
+  taroCreamCheese: withBase('/src/assets/images/dirawa_cup_taro_cream_cheese_1798566565023.jpg'),
   eggToast: withBase('/src/assets/images/food_ref_egg_toast_1798535556953.jpg'),
   rotiBakar: withBase('/src/assets/images/food_ref_roti_bakar_1798535552841.jpg'),
   cloudTaro: withBase('/src/assets/images/dirawa_cup_cloud_taro_1798493780335.jpg'),
@@ -34,10 +38,9 @@ const IMG = {
   thaiTeaCheese: withBase('/src/assets/images/dirawa_cup_thai_tea_1798493780687.jpg'),
   pandanLatte: withBase('/src/assets/images/dirawa_cup_pandan_latte_1798493781053.jpg'),
   beefBurger: withBase('/src/assets/images/food_green_beef_burger_1798532306464.jpg'),
-  snacks: withBase('/src/assets/images/food_ref_mix_platter_1798535768542.jpg'),
+  snacks: withBase('/src/assets/images/food_green_mix_platter_v2_1798566568221.jpg'),
   basoGoreng: withBase('/src/assets/images/food_ref_baso_goreng_1798535555125.jpg'),
   sosisGoreng: withBase('/src/assets/images/food_ref_sosis_goreng_1798535556711.jpg'),
-  otakOtak: withBase('/src/assets/images/food_ref_otak_otak_1798535559773.jpg'),
   kentangGoreng: withBase('/src/assets/images/food_ref_kentang_goreng_1798535556063.jpg'),
   classicMatcha: withBase('/src/assets/images/dirawa_classic_matcha_1798495608379.jpg'),
   classicTaro: withBase('/src/assets/images/dirawa_classic_taro_1798495605477.jpg'),
@@ -47,7 +50,6 @@ const IMG = {
   butterscotchLatte: withBase('/src/assets/images/dirawa_cup_butterscotch_latte_1798530570317.jpg'),
   saltedCaramelLatte: withBase('/src/assets/images/dirawa_cup_salted_caramel_v2_1798531818247.jpg'),
   kopiSusuDirawa: withBase('/src/assets/images/dirawa_cup_kopi_susu_v2_1798532306263.jpg'),
-  pandanCreamCheese: withBase('/src/assets/images/dirawa_cup_pandan_cream_cheese_1798534225029.jpg'),
 };
 
 export const FULL_MENU: MenuItem[] = [
@@ -65,8 +67,8 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Iced Americano dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'kopi-susu-dirawa',
-    name: 'Kopi Susu Dirawa',
+    id: 'kopi-dirawa',
+    name: 'Kopi Dirawa',
     category: 'Coffee Series',
     price: 16000,
     description:
@@ -76,19 +78,7 @@ export const FULL_MENU: MenuItem[] = [
     featured: true,
     tag: 'Favorit',
     image: IMG.kopiSusuDirawa,
-    imageAlt: 'Kopi Susu Dirawa creamy dalam gelas DIRAWA dengan latar gradasi hijau',
-  },
-  {
-    id: 'taro-latte',
-    name: 'Taro Latte',
-    category: 'Coffee Series',
-    price: 16000,
-    description:
-      'Perpaduan gradasi alami taro lembut di dasar, susu segar dingin di tengah, dan tuangan espresso yang menyatu halus di atas es batu tanpa foam.',
-    notes: 'Taro · Susu segar · Espresso',
-    servingInfo: 'Disajikan dingin (Ice)',
-    image: IMG.taroLatte,
-    imageAlt: 'Taro Latte gradasi alami Taro, Susu, dan Espresso dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Kopi Dirawa creamy dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
     id: 'aren-latte',
@@ -104,8 +94,20 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Aren Latte berlapis gula aren dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'hazelnut-latte',
-    name: 'Hazelnut Latte',
+    id: 'taro-coffee-latte',
+    name: 'Taro Coffee Latte',
+    category: 'Coffee Series',
+    price: 16000,
+    description:
+      'Perpaduan gradasi alami taro lembut di dasar, susu segar dingin di tengah, dan tuangan espresso yang menyatu halus di atas es batu tanpa foam.',
+    notes: 'Taro · Susu segar · Espresso',
+    servingInfo: 'Disajikan dingin (Ice)',
+    image: IMG.taroLatte,
+    imageAlt: 'Taro Coffee Latte gradasi alami Taro, Susu, dan Espresso dalam gelas DIRAWA dengan latar gradasi hijau',
+  },
+  {
+    id: 'hazelnut',
+    name: 'Hazelnut',
     category: 'Coffee Series',
     price: 18000,
     description:
@@ -113,11 +115,11 @@ export const FULL_MENU: MenuItem[] = [
     notes: 'Hazelnut · Susu lembut · Manis halus',
     servingInfo: 'Disajikan dingin (Ice)',
     image: IMG.cafeLatte,
-    imageAlt: 'Hazelnut Latte creamy dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Hazelnut Coffee Latte creamy dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'salted-caramel-latte',
-    name: 'Salted Caramel Latte',
+    id: 'salted-caramel',
+    name: 'Salted Caramel',
     category: 'Coffee Series',
     price: 18000,
     description:
@@ -128,8 +130,8 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Salted Caramel Latte dengan swirl karamel keemasan dalam gelas DIRAWA berlatar gradasi hijau',
   },
   {
-    id: 'butterscotch-latte',
-    name: 'Butterscotch Latte',
+    id: 'butterscotch',
+    name: 'Butterscotch',
     category: 'Coffee Series',
     price: 18000,
     description:
@@ -140,8 +142,8 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Butterscotch Latte dengan dasar sirup emas dan marbling susu-espresso dalam gelas DIRAWA berlatar gradasi hijau',
   },
   {
-    id: 'pandan-latte',
-    name: 'Pandan Latte',
+    id: 'pandan',
+    name: 'Pandan',
     category: 'Coffee Series',
     price: 18000,
     description:
@@ -151,64 +153,66 @@ export const FULL_MENU: MenuItem[] = [
     featured: true,
     tag: 'Andalan',
     image: IMG.pandanLatte,
-    imageAlt: 'Pandan Latte hijau pastel dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Pandan Coffee Latte hijau pastel dalam gelas DIRAWA dengan latar gradasi hijau',
   },
 
-  // MILKY SERIES
+  // NON COFFEE SERIES
   {
-    id: 'cloud-taro',
-    name: 'Cloud Taro',
-    category: 'Milky Series',
-    price: 16000,
+    id: 'taro-latte',
+    name: 'Taro Latte',
+    category: 'Non Coffee Series',
+    price: 13000,
     description:
-      'Minuman susu taro dingin lembut dengan lapisan foam susu putih tebal di atasnya.',
-    notes: 'Talas creamy · Foam lembut · Manis pas',
-    servingInfo: 'Disajikan dingin (Ice) · Cloud foam',
+      'Minuman susu taro dingin lembut dengan cita rasa talas creamy dan manis yang pas.',
+    notes: 'Talas creamy · Susu segar · Manis pas',
+    servingInfo: 'Disajikan dingin (Ice)',
     featured: true,
     tag: 'Favorit',
     image: IMG.cloudTaro,
-    imageAlt: 'Cloud Taro dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Taro Latte dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'cloud-matcha',
-    name: 'Cloud Matcha',
-    category: 'Milky Series',
-    price: 16000,
+    id: 'matcha-latte',
+    name: 'Matcha Latte',
+    category: 'Non Coffee Series',
+    price: 13000,
     description:
-      'Matcha hijau aromatik berpadu susu dingin creamy yang ditutup lapisan foam halus.',
+      'Matcha hijau aromatik berpadu susu dingin creamy yang lembut dan menyegarkan.',
     notes: 'Matcha · Susu segar · Lembut',
-    servingInfo: 'Disajikan dingin (Ice) · Cloud foam',
+    servingInfo: 'Disajikan dingin (Ice)',
     image: IMG.matcha,
-    imageAlt: 'Cloud Matcha dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Matcha Latte dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'cloud-red-velvet',
-    name: 'Cloud Red Velvet',
-    category: 'Milky Series',
-    price: 16000,
+    id: 'red-velvet-latte',
+    name: 'Red Velvet Latte',
+    category: 'Non Coffee Series',
+    price: 13000,
     description:
-      'Minuman susu red velvet pekat berwarna merah marun dengan lapisan cream foam lembut di atasnya.',
+      'Minuman susu red velvet pekat berwarna merah marun dengan sentuhan kakao halus yang creamy.',
     notes: 'Red velvet · Kakao halus · Creamy',
-    servingInfo: 'Disajikan dingin (Ice) · Cloud foam',
+    servingInfo: 'Disajikan dingin (Ice)',
     image: IMG.redVelvet,
-    imageAlt: 'Cloud Red Velvet dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Red Velvet Latte dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'cloud-choco-milo',
-    name: 'Cloud Choco Milo',
-    category: 'Milky Series',
-    price: 18000,
+    id: 'choco-milo-latte',
+    name: 'Choco Milo Latte',
+    category: 'Non Coffee Series',
+    price: 13000,
     description:
-      'Racikan cokelat malt Milo pekat dan susu dingin yang manis gurih dengan cloud foam di atasnya.',
+      'Racikan cokelat malt Milo pekat dan susu dingin yang manis gurih serta mengenyangkan.',
     notes: 'Cokelat malt · Pekat · Creamy',
-    servingInfo: 'Disajikan dingin (Ice) · Cloud foam',
+    servingInfo: 'Disajikan dingin (Ice)',
     image: IMG.choco,
-    imageAlt: 'Cloud Choco Milo dalam gelas DIRAWA dengan latar gradasi hijau',
+    imageAlt: 'Choco Milo Latte dalam gelas DIRAWA dengan latar gradasi hijau',
   },
+
+  // FUSION SERIES
   {
     id: 'taro-matcha-latte',
     name: 'Taro Matcha Latte',
-    category: 'Milky Series',
+    category: 'Fusion Series',
     price: 18000,
     description:
       'Kombinasi dua lapis favorit antara susu taro manis dan matcha aromatik yang kaya tekstur.',
@@ -218,21 +222,36 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Taro Matcha Latte dalam gelas DIRAWA dengan latar gradasi hijau',
   },
   {
-    id: 'pandan-cream-cheese',
-    name: 'Pandan Cream Cheese',
-    category: 'Milky Series',
+    id: 'choco-matcha-latte',
+    name: 'Choco Matcha Latte',
+    category: 'Fusion Series',
     price: 18000,
     description:
-      'Susu pandan wangi dingin dengan mahkota foam cream cheese gurih asin yang lembut.',
-    notes: 'Pandan · Keju gurih · Creamy',
+      'Perpaduan lapis cokelat pekat, susu dingin segar, dan tuangan matcha hijau aromatik yang kaya rasa.',
+    notes: 'Cokelat · Matcha · Berlapis creamy',
+    servingInfo: 'Disajikan dingin (Ice) · Aduk sebelum diminum',
+    featured: true,
+    tag: 'Baru',
+    image: IMG.chocoMatcha,
+    imageAlt: 'Choco Matcha Latte berlapis cokelat, susu, dan matcha dalam gelas DIRAWA berlatar gradasi hijau',
+  },
+  {
+    id: 'taro-cream-cheese',
+    name: 'Taro Cream Cheese',
+    category: 'Fusion Series',
+    price: 18000,
+    description:
+      'Susu taro dingin yang manis lembut dengan mahkota foam cream cheese gurih asin di atasnya.',
+    notes: 'Taro creamy · Keju gurih · Lembut',
     servingInfo: 'Disajikan dingin (Ice) · Cream cheese',
-    image: IMG.pandanCreamCheese,
-    imageAlt: 'Pandan Cream Cheese dengan topping foam cream cheese dalam gelas DIRAWA berlatar gradasi hijau',
+    tag: 'Baru',
+    image: IMG.taroCreamCheese,
+    imageAlt: 'Taro Cream Cheese dengan topping foam cream cheese dalam gelas DIRAWA berlatar gradasi hijau',
   },
   {
     id: 'thai-tea-cream-cheese',
     name: 'Thai Tea Cream Cheese',
-    category: 'Milky Series',
+    category: 'Fusion Series',
     price: 18000,
     description:
       'Thai tea manis aromatik khas berpadu lapisan foam cream cheese gurih lembut di atasnya.',
@@ -244,11 +263,11 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Thai Tea Cream Cheese dalam gelas DIRAWA dengan latar gradasi hijau',
   },
 
-  // BASIC / REGULAR
+  // CLASSIC SERIES
   {
-    id: 'basic-matcha',
+    id: 'classic-matcha',
     name: 'Matcha',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 8000,
     description:
       'Minuman matcha klasik dingin tanpa susu dan foam, segar dan ringan untuk menemani santai sore.',
@@ -258,9 +277,9 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Segelas minuman Matcha hijau dingin segar tanpa susu dan foam',
   },
   {
-    id: 'basic-taro',
+    id: 'classic-taro',
     name: 'Taro',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 8000,
     description:
       'Minuman rasa taro dingin klasik tanpa susu dan foam, ringan dan pas dinikmati kapan saja.',
@@ -270,9 +289,9 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Segelas minuman Taro ungu dingin segar tanpa susu dan foam',
   },
   {
-    id: 'basic-red-velvet',
+    id: 'classic-red-velvet',
     name: 'Red Velvet',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 8000,
     description:
       'Minuman rasa red velvet dingin klasik tanpa susu dan foam, dengan rasa manis lembut yang ringan.',
@@ -282,9 +301,9 @@ export const FULL_MENU: MenuItem[] = [
     imageAlt: 'Segelas minuman Red Velvet merah dingin segar tanpa susu dan foam',
   },
   {
-    id: 'basic-thai-tea',
+    id: 'classic-thai-tea',
     name: 'Thai Tea',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 8000,
     description:
       'Es teh Thailand klasik tanpa susu dan foam dengan aroma teh khas yang harum dan menyegarkan.',
@@ -296,7 +315,7 @@ export const FULL_MENU: MenuItem[] = [
   {
     id: 'nutrisari',
     name: 'Nutrisari',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 6000,
     description:
       'Minuman sari jeruk segar dingin yang asam manis untuk pelepas dahaga di tepi danau.',
@@ -308,7 +327,7 @@ export const FULL_MENU: MenuItem[] = [
   {
     id: 'kapal-api',
     name: 'Kapal Api',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 6000,
     description:
       'Kopi hitam seduh klasik dengan aroma kuat khas kopi tubruk yang hangat dan mantap.',
@@ -320,7 +339,7 @@ export const FULL_MENU: MenuItem[] = [
   {
     id: 'good-day',
     name: 'Good Day',
-    category: 'Basic / Regular',
+    category: 'Classic Series',
     price: 5000,
     priceLabel: 'Rp 5.000 (Hot) / Rp 6.000 (Ice)',
     description:
@@ -330,13 +349,26 @@ export const FULL_MENU: MenuItem[] = [
     image: IMG.icedCoffee,
     imageAlt: 'Segelas kopi Good Day dingin segar dalam gelas bening',
   },
+  {
+    id: 'good-day-cappuccino',
+    name: 'Good Day Cappuccino',
+    category: 'Classic Series',
+    price: 6000,
+    priceLabel: 'Rp 6.000 (Hot) / Rp 7.000 (Ice)',
+    description:
+      'Kopi cappuccino manis lembut dengan busa halus dan taburan cokelat granule di atasnya.',
+    notes: 'Cappuccino · Taburan cokelat · Hangat atau dingin',
+    servingInfo: 'Hot Rp 6.000 · Ice Rp 7.000',
+    image: IMG.goodDayCappuccino,
+    imageAlt: 'Segelas Good Day Cappuccino dingin dengan busa halus dan taburan cokelat granule',
+  },
 
   // TOAST & BURGER
   {
     id: 'egg-cheese-toast',
     name: 'Egg & Cheese Toast',
     category: 'Toast & Burger',
-    price: 18000,
+    price: 20000,
     description:
       'Roti panggang mentega hangat dalam kotak kraft berisi telur lembut, keju cheddar, saus mayo gurih, dan taburan daun bawang.',
     notes: 'Gurih · Mayo & keju · Hangat',
@@ -378,15 +410,15 @@ export const FULL_MENU: MenuItem[] = [
     id: 'mix-platter',
     name: 'Mix Platter',
     category: 'Snacks / Bites',
-    price: 24000,
+    price: 18000,
     description:
-      'Porsi berbagi lengkap berisi baso goreng mekar, sosis goreng mekar, otak-otak, dan kentang goreng berbumbu dalam satu piring lengkap dengan saus sambal.',
+      'Porsi berbagi berisi baso goreng mekar, sosis goreng mekar, dan kentang goreng berbumbu dalam satu piring lengkap dengan saus sambal.',
     notes: 'Komplet · Renyah · Porsi sharing',
     servingInfo: 'Disajikan hangat bersama saus cocolan',
     featured: true,
     tag: 'Favorit',
     image: IMG.snacks,
-    imageAlt: 'Mix Platter berisi kentang goreng, baso goreng, otak-otak, dan sosis goreng dalam satu piring',
+    imageAlt: 'Mix Platter berisi kentang goreng, baso goreng, dan sosis goreng dalam satu piring',
   },
   {
     id: 'baso-goreng',
@@ -411,18 +443,6 @@ export const FULL_MENU: MenuItem[] = [
     servingInfo: 'Disajikan hangat bersama saus cocolan',
     image: IMG.sosisGoreng,
     imageAlt: 'Sepiring sosis goreng potong mekar dengan daun parsley dan saus sambal',
-  },
-  {
-    id: 'otak-otak',
-    name: 'Otak-otak',
-    category: 'Snacks / Bites',
-    price: 12000,
-    description:
-      'Otak-otak ikan goreng gurih bertekstur renyah keemasan dengan taburan daun rempah segar dan saus sambal.',
-    notes: 'Ikan gurih · Renyah · Hangat',
-    servingInfo: 'Disajikan hangat bersama saus cocolan',
-    image: IMG.otakOtak,
-    imageAlt: 'Sepiring otak-otak goreng keemasan dengan taburan daun rempah dan saus sambal',
   },
   {
     id: 'kentang-goreng',
@@ -450,8 +470,8 @@ export const STORY_HIGHLIGHTS = [
   },
   {
     label: 'Pilihan sajian',
-    value: 'Coffee, Milky, Basic, Toast, Burger & Snacks',
-    meta: '30 menu',
+    value: 'Coffee, Non Coffee, Fusion, Classic & Snacks',
+    meta: '31 menu',
   },
   {
     label: 'Suasana ruang',

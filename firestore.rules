@@ -1,0 +1,262 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryOwner() {
+      return isVerifiedEmail() && request.auth.token.email == 'cipondohku@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidHttpUrl(val, maxLen) {
+      return val is string && val.size() >= 8 && val.size() <= maxLen && val.matches('^https?://.+');
+    }
+
+    function isValidImagePath(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^(https?://.+|/[^/].+)'));
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'heroTitle',
+          'bannerTitle',
+          'bannerSubtitle',
+          'shopFullName',
+          'shopDescription',
+          'address',
+          'city',
+          'plusCode',
+          'phone',
+          'phoneHref',
+          'website',
+          'websiteUrl',
+          'mapsUrl',
+          'mapsEmbedUrl',
+          'hoursRegularDays',
+          'hoursRegularTime',
+          'hoursSaturdayDays',
+          'hoursSaturdayTime',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'heroTitle',
+          'heroImageUrl',
+          'bannerTitle',
+          'bannerSubtitle',
+          'shopFullName',
+          'shopDescription',
+          'address',
+          'city',
+          'plusCode',
+          'phone',
+          'phoneHref',
+          'website',
+          'websiteUrl',
+          'mapsUrl',
+          'mapsEmbedUrl',
+          'hoursRegularDays',
+          'hoursRegularTime',
+          'hoursSaturdayDays',
+          'hoursSaturdayTime',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 120 &&
+        (!('heroImageUrl' in data) || isValidImagePath(data.heroImageUrl, 500)) &&
+        data.bannerTitle is string && data.bannerTitle.size() >= 1 && data.bannerTitle.size() <= 120 &&
+        data.bannerSubtitle is string && data.bannerSubtitle.size() >= 1 && data.bannerSubtitle.size() <= 400 &&
+        data.shopFullName is string && data.shopFullName.size() >= 1 && data.shopFullName.size() <= 100 &&
+        data.shopDescription is string && data.shopDescription.size() >= 1 && data.shopDescription.size() <= 500 &&
+        data.address is string && data.address.size() >= 1 && data.address.size() <= 250 &&
+        data.city is string && data.city.size() >= 1 && data.city.size() <= 120 &&
+        data.plusCode is string && data.plusCode.size() >= 1 && data.plusCode.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+        data.phoneHref is string && data.phoneHref.size() >= 4 && data.phoneHref.size() <= 60 && data.phoneHref.matches('^tel:\\+?[0-9\\-\\s]+$') &&
+        data.website is string && data.website.size() >= 1 && data.website.size() <= 100 &&
+        isValidHttpUrl(data.websiteUrl, 250) &&
+        isValidHttpUrl(data.mapsUrl, 500) &&
+        data.mapsEmbedUrl is string && data.mapsEmbedUrl.size() >= 20 && data.mapsEmbedUrl.size() <= 1000 && data.mapsEmbedUrl.matches('^https://(www\\.)?google\\.com/maps/embed.+') &&
+        data.hoursRegularDays is string && data.hoursRegularDays.size() >= 1 && data.hoursRegularDays.size() <= 60 &&
+        data.hoursRegularTime is string && data.hoursRegularTime.size() >= 1 && data.hoursRegularTime.size() <= 60 &&
+        data.hoursSaturdayDays is string && data.hoursSaturdayDays.size() >= 1 && data.hoursSaturdayDays.size() <= 60 &&
+        data.hoursSaturdayTime is string && data.hoursSaturdayTime.size() >= 1 && data.hoursSaturdayTime.size() <= 60 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll([
+          'name',
+          'category',
+          'price',
+          'description',
+          'notes',
+          'servingInfo',
+          'featured',
+          'isAvailable',
+          'sortOrder',
+          'image',
+          'imageAlt',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'category',
+          'price',
+          'priceLabel',
+          'description',
+          'notes',
+          'servingInfo',
+          'tag',
+          'featured',
+          'isAvailable',
+          'sortOrder',
+          'image',
+          'imageAlt',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.category in [
+          'Coffee Series',
+          'Non Coffee Series',
+          'Fusion Series',
+          'Classic Series',
+          'Toast & Burger',
+          'Snacks / Bites'
+        ] &&
+        data.price is number && data.price >= 0 && data.price <= 1000000 &&
+        isValidOptionalString(data, 'priceLabel', 100) &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 400 &&
+        data.notes is string && data.notes.size() <= 120 &&
+        data.servingInfo is string && data.servingInfo.size() <= 120 &&
+        isValidOptionalString(data, 'tag', 30) &&
+        data.featured is bool &&
+        data.isAvailable is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        isValidImagePath(data.image, 500) &&
+        data.imageAlt is string && data.imageAlt.size() <= 200 &&
+        data.updatedAt is timestamp && data.updatedAt == request.time &&
+        data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'role', 'addedAt', 'addedBy']) &&
+        data.keys().hasOnly(['email', 'role', 'addedAt', 'addedBy']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.addedAt is timestamp && data.addedAt == request.time &&
+        data.addedBy is string && data.addedBy == request.auth.uid;
+    }
+
+    // Public-read cafe website content (only 'main' document)
+    match /siteContent/{contentId} {
+      allow get: if isValidId(contentId) && contentId == 'main';
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(contentId) && contentId == 'main' &&
+        isValidSiteContent(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(contentId) && contentId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroTitle',
+          'heroImageUrl',
+          'bannerTitle',
+          'bannerSubtitle',
+          'shopFullName',
+          'shopDescription',
+          'address',
+          'city',
+          'plusCode',
+          'phone',
+          'phoneHref',
+          'website',
+          'websiteUrl',
+          'mapsUrl',
+          'mapsEmbedUrl',
+          'hoursRegularDays',
+          'hoursRegularTime',
+          'hoursSaturdayDays',
+          'hoursSaturdayTime',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Public-read menu catalog managed exclusively by verified admins
+    match /menuItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(itemId) &&
+        isValidMenuItem(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(itemId) &&
+        isValidMenuItem(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'price',
+          'priceLabel',
+          'description',
+          'notes',
+          'servingInfo',
+          'tag',
+          'featured',
+          'isAvailable',
+          'sortOrder',
+          'image',
+          'imageAlt',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(itemId) && isAdmin();
+    }
+
+    // Admin UID registry (strictly isolated from public and non-admins)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(adminUid) &&
+        isValidAdminMember(incoming()) && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+  }
+}
